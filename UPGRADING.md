@@ -175,6 +175,7 @@ here.
 | `shared/editor/lib/code.ts` (`tasks`, `htmlpreview` entries) | `refractor` import paths — v1.12.0 moved to refractor 5, where `refractor/lang/yaml` became `refractor/yaml` | Client build fails: cannot resolve `refractor/lang/…`. Merges cleanly, so only the build catches it |
 | `app/components/Sidebar/App.tsx` | The surrounding sidebar structure | Conflicts loudly — the good kind |
 | `plugins/*/server` | `DocumentHelper.toMarkdown`, `documentUpdater` patch mode, `PluginManager` hooks | API errors, visible in logs |
+| `plugins/*/server/api` | The route context type. v1.14 renamed `APIContext` to `Context` and moved `ctx.state.auth` / `ctx.state.transaction` to `ctx.auth` / `ctx.transaction` | Every Tags, Tasks and GitLab Tasks call fails with a 500. `tsc` catches it; the build does not |
 
 ### Precedent: the August 2026 sidebar conflict
 

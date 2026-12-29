@@ -10,7 +10,7 @@ import documentUpdater from "@server/commands/documentUpdater";
 import { InvalidRequestError } from "@server/errors";
 import Logger from "@server/logging/Logger";
 import { authorize, can } from "@server/policies";
-import type { APIContext } from "@server/types";
+import type { Context } from "@server/types";
 import env from "@server/env";
 import {
   findTaggedTasks,
@@ -49,11 +49,11 @@ function safeTagPrefix(): string {
  * model instance, and reloading it per task would multiply queries.
  */
 async function collectTasks(
-  ctx: APIContext,
+  ctx: Context,
   documentId?: string
 ): Promise<{ document: Document; tasks: TaggedTask[] }[]> {
-  const { user } = ctx.state.auth;
-  const { transaction: tx } = ctx.state;
+  const { user } = ctx.auth;
+  const { transaction: tx } = ctx;
 
   const options = {
     tagPrefix: pluginEnv.GITLAB_TASKS_TAG_PREFIX,
@@ -152,7 +152,7 @@ async function collectTasks(
  * documented caveat.
  */
 async function patchLine(
-  ctx: APIContext,
+  ctx: Context,
   document: Document,
   findText: string,
   replacement: string
@@ -184,7 +184,7 @@ router.post(
   // other people's documents and creates issues under a shared token.
   auth({ role: UserRole.Admin }),
   validate(T.GitLabTasksStatusSchema),
-  async (ctx: APIContext<T.GitLabTasksStatusReq>) => {
+  async (ctx: Context<T.GitLabTasksStatusReq>) => {
     const configured = GitLab.isConfigured();
 
     let account: string | undefined;
@@ -224,7 +224,7 @@ router.post(
   auth({ role: UserRole.Admin }),
   validate(T.GitLabTasksPushSchema),
   transaction(),
-  async (ctx: APIContext<T.GitLabTasksPushReq>) => {
+  async (ctx: Context<T.GitLabTasksPushReq>) => {
     assertConfigured();
 
     const { documentId, dryRun } = ctx.input.body;
@@ -356,7 +356,7 @@ router.post(
   auth({ role: UserRole.Admin }),
   validate(T.GitLabTasksPullSchema),
   transaction(),
-  async (ctx: APIContext<T.GitLabTasksPullReq>) => {
+  async (ctx: Context<T.GitLabTasksPullReq>) => {
     assertConfigured();
 
     const { documentId, dryRun } = ctx.input.body;

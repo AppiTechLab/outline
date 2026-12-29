@@ -10,6 +10,7 @@ import { useHistory } from "react-router-dom";
 import styled from "styled-components";
 import { SidebarSection, UserPreference } from "@shared/types";
 import { metaDisplay } from "@shared/utils/keyboard";
+import Flex from "~/components/Flex";
 import Scrollable from "~/components/Scrollable";
 import { navigateToImport } from "~/actions/definitions/navigation";
 import { inviteUser } from "~/actions/definitions/users";
@@ -62,7 +63,7 @@ function AppSidebar() {
   }, [history]);
 
   useEffect(() => {
-    void collections.fetchAllIfNeeded();
+    void collections.fetchAll.ifNeeded();
 
     if (!user.isViewer) {
       void documents.fetchDrafts();
@@ -85,7 +86,7 @@ function AppSidebar() {
   };
 
   return (
-    <Sidebar hidden={!ui.readyToShow}>
+    <Sidebar>
       <DragActiveProvider>
         <DragPlaceholder />
 
@@ -139,40 +140,47 @@ function AppSidebar() {
         </Overflow>
         <Scrollable flex shadow ref={setScrollArea}>
           <SidebarScrollProvider value={scrollArea}>
-            <SidebarNavigationProvider>
-              {sectionOrder.map((section) => (
-                <DraggableSection key={section} section={section}>
-                  {sectionContent[section]}
-                </DraggableSection>
-              ))}
-              <Section>
-                {/* Lists the tag vocabulary as a tree. Provided by plugins/tags;
-                    client plugins cannot register sidebar entries.
+            <DynamicContent
+              column
+              auto
+              shrink={false}
+              $visible={ui.readyToShow}
+            >
+              <SidebarNavigationProvider>
+                {sectionOrder.map((section) => (
+                  <DraggableSection key={section} section={section}>
+                    {sectionContent[section]}
+                  </DraggableSection>
+                ))}
+                <Section>
+                  {/* Lists the tag vocabulary as a tree. Provided by plugins/tags;
+                      client plugins cannot register sidebar entries.
 
-                    Deliberately outside the draggable section list above:
-                    reordering is driven by the SidebarSection enum in
-                    @shared/types, and adding a member to it would be a further
-                    core patch for no real gain. Tags simply sits after the
-                    reorderable sections. */}
-                <TagsLink />
-              </Section>
-              {can.createDocument && (
-                <Section auto>
-                  <ArchiveLink />
+                      Deliberately outside the draggable section list above:
+                      reordering is driven by the SidebarSection enum in
+                      @shared/types, and adding a member to it would be a further
+                      core patch for no real gain. Tags simply sits after the
+                      reorderable sections. */}
+                  <TagsLink />
                 </Section>
-              )}
-            </SidebarNavigationProvider>
-            <Section>
-              {can.createDocument && <TrashLink />}
-              <DismissableSidebarAction
-                id="sidebar-import-hidden"
-                action={navigateToImport}
-              />
-              <DismissableSidebarAction
-                id="sidebar-invite-hidden"
-                action={inviteUser}
-              />
-            </Section>
+                {can.createDocument && (
+                  <Section auto>
+                    <ArchiveLink />
+                  </Section>
+                )}
+              </SidebarNavigationProvider>
+              <Section>
+                {can.createDocument && <TrashLink />}
+                <DismissableSidebarAction
+                  id="sidebar-import-hidden"
+                  action={navigateToImport}
+                />
+                <DismissableSidebarAction
+                  id="sidebar-invite-hidden"
+                  action={inviteUser}
+                />
+              </Section>
+            </DynamicContent>
           </SidebarScrollProvider>
         </Scrollable>
       </DragActiveProvider>
@@ -180,6 +188,12 @@ function AppSidebar() {
     </Sidebar>
   );
 }
+
+// Fades in the sections that depend on loaded data.
+const DynamicContent = styled(Flex)<{ $visible: boolean }>`
+  opacity: ${(props) => (props.$visible ? 1 : 0)};
+  transition: opacity 150ms ease-in-out;
+`;
 
 const Overflow = styled.div`
   overflow: hidden;

@@ -6,7 +6,7 @@ import validate from "@server/middlewares/validate";
 import { Collection, Document } from "@server/models";
 import { DocumentHelper } from "@server/models/helpers/DocumentHelper";
 import Logger from "@server/logging/Logger";
-import type { APIContext } from "@server/types";
+import type { Context } from "@server/types";
 import { parseTask, parseTasksFromMarkdown } from "../../shared/parser";
 import { applyQuery, parseQuery } from "../../shared/query";
 import type { Task } from "../../shared/types";
@@ -66,9 +66,9 @@ router.post(
   "tasks.list",
   auth(),
   validate(T.TasksListSchema),
-  async (ctx: APIContext<T.TasksListReq>) => {
+  async (ctx: Context<T.TasksListReq>) => {
     const { query: source, collectionId } = ctx.input.body;
-    const { user } = ctx.state.auth;
+    const { user } = ctx.auth;
 
     const query = parseQuery(source);
 

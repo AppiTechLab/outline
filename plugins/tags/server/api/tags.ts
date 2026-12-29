@@ -4,7 +4,7 @@ import auth from "@server/middlewares/authentication";
 import validate from "@server/middlewares/validate";
 import { Document } from "@server/models";
 import { DocumentHelper } from "@server/models/helpers/DocumentHelper";
-import type { APIContext } from "@server/types";
+import type { Context } from "@server/types";
 import type { TagCount } from "../../shared/parser";
 import {
   countTags,
@@ -44,11 +44,11 @@ const TagLikePattern = "#[A-Za-z]";
  *   appear to be used once.
  */
 async function scannableDocuments(
-  ctx: APIContext,
+  ctx: Context,
   collectionId?: string,
   excludeId?: string
 ) {
-  const { user } = ctx.state.auth;
+  const { user } = ctx.auth;
 
   const readableCollectionIds = await user.collectionIds();
   const collectionIds = collectionId
@@ -102,8 +102,8 @@ router.post(
   "tags.vocabulary",
   auth(),
   validate(T.TagsVocabularySchema),
-  async (ctx: APIContext<T.TagsVocabularyReq>) => {
-    const { user } = ctx.state.auth;
+  async (ctx: Context<T.TagsVocabularyReq>) => {
+    const { user } = ctx.auth;
     const vocabulary = await getVocabulary(user.teamId);
 
     ctx.body = {
@@ -139,8 +139,8 @@ router.post(
   "tags.refresh",
   auth(),
   validate(T.TagsVocabularySchema),
-  async (ctx: APIContext<T.TagsVocabularyReq>) => {
-    const { user } = ctx.state.auth;
+  async (ctx: Context<T.TagsVocabularyReq>) => {
+    const { user } = ctx.auth;
     invalidateVocabulary(user.teamId);
     const vocabulary = await getVocabulary(user.teamId);
 
@@ -154,9 +154,9 @@ router.post(
   "tags.list",
   auth(),
   validate(T.TagsListSchema),
-  async (ctx: APIContext<T.TagsListReq>) => {
+  async (ctx: Context<T.TagsListReq>) => {
     const { collectionId, nested } = ctx.input.body;
-    const { user } = ctx.state.auth;
+    const { user } = ctx.auth;
 
     const vocabulary = await getVocabulary(user.teamId);
     const documents = await scannableDocuments(
@@ -222,9 +222,9 @@ router.post(
   "tags.documents",
   auth(),
   validate(T.TagsDocumentsSchema),
-  async (ctx: APIContext<T.TagsDocumentsReq>) => {
+  async (ctx: Context<T.TagsDocumentsReq>) => {
     const { tag, collectionId, nested } = ctx.input.body;
-    const { user } = ctx.state.auth;
+    const { user } = ctx.auth;
     const wanted = normalizeTag(tag);
 
     const vocabulary = await getVocabulary(user.teamId);

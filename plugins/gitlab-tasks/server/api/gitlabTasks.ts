@@ -85,7 +85,14 @@ async function collectTasks(
     // only rewrites the Yjs state when document.state is loaded; without it the
     // markdown would be patched while the collaborative state stayed stale, and
     // the next editing session would silently revert the change.
-    documents = await Document.scope("withState").findAll({
+    //
+    // `withMembership` is required by the `can(user, "update", …)` check below:
+    // since v1.14 the document policy throws unless the user's memberships are
+    // preloaded.
+    documents = await Document.scope([
+      "withState",
+      { method: ["withMembership", user.id] },
+    ]).findAll({
       where: {
         teamId: user.teamId,
         collectionId: { [Op.in]: collectionIds },

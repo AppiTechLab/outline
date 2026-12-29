@@ -176,6 +176,7 @@ here.
 | `app/components/Sidebar/App.tsx` | The surrounding sidebar structure | Conflicts loudly — the good kind |
 | `plugins/*/server` | `DocumentHelper.toMarkdown`, `documentUpdater` patch mode, `PluginManager` hooks | API errors, visible in logs |
 | `plugins/*/server/api` | The route context type. v1.14 renamed `APIContext` to `Context` and moved `ctx.state.auth` / `ctx.state.transaction` to `ctx.auth` / `ctx.transaction` | Every Tags, Tasks and GitLab Tasks call fails with a 500. `tsc` catches it; the build does not |
+| `plugins/gitlab-tasks/server/api/gitlabTasks.ts` (workspace sweep) | Documents passed to `can(user, "update", …)` must be loaded with the `withMembership` scope — enforced since v1.14 | Preview / Push / Pull fail with *document memberships should be preloaded*. Only visible when actually running a sync |
 
 ### Precedent: the August 2026 sidebar conflict
 
